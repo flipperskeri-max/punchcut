@@ -1,0 +1,13 @@
+{
+  "name": "punchcut",
+  "version": "1.0.0",
+  "description": "Minimalist AI studio that finds the funniest moments in any video, cross-analyzes live YouTube viral meta, cuts vertical Shorts, and generates clickbait hooks, titles, hashtags & SEO descriptions.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

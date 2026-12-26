@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: punchcut
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      # Optional: paste ONE of these in Render Dashboard for Live YouTube Viral Radar:
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: ONE_SECRET
+        sync: false
+      - key: ONE_YOUTUBE_KEY
+        sync: false

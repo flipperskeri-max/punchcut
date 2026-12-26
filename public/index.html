@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PunchCut — Funny Shorts & Live YouTube Viral Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" data-nav="create" aria-label="PunchCut home">
+        <span class="brand-dot"></span>
+        <span class="brand-name">PunchCut</span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="create">Create</button>
+        <button class="nav-tab" data-tab="radar">Viral Radar</button>
+        <button class="nav-tab" data-tab="library">Library</button>
+      </nav>
+
+      <div class="status-pill" id="statusPill" title="Server & YouTube Data API status">
+        <span class="status-dot"></span>
+        <span id="statusText">Checking...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CREATE TAB -->
+    <section id="view-create" class="view active">
+      <div class="hero" id="createHero">
+        <h1>Find the laugh.<br />Cut the Short.</h1>
+        <p class="subtitle">Drop a video or paste a YouTube link. PunchCut scores comedic timing, matches live YouTube viral meta, cuts 9:16 Shorts, and writes your clickbait hooks, titles, hashtags &amp; SEO description.</p>
+      </div>
+
+      <div class="card composer" id="composerCard">
+        <form id="urlForm" class="url-row">
+          <input
+            type="url"
+            id="ytUrlInput"
+            placeholder="Paste a YouTube video URL (youtube.com/watch?v=... or youtu.be/...)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" id="urlSubmitBtn">Analyze &amp; Cut</button>
+        </form>
+
+        <div class="divider"><span>or upload a local video</span></div>
+
+        <label class="dropzone" id="dropzone" for="videoFileInput">
+          <input type="file" id="videoFileInput" accept=".mp4,.mov,.mkv,.webm,.m4v,.avi,video/*" hidden />
+          <div class="dropzone-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <div class="dropzone-text">
+            <strong id="dropLabel">Click to choose a video or drag it here</strong>
+            <span>MP4, MOV, MKV, or WebM · up to 350 MB</span>
+          </div>
+        </label>
+
+        <div class="options-bar">
+          <label class="opt">
+            <span>Niche</span>
+            <select id="optNiche">
+              <option value="comedy" selected>Comedy</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="gaming">Gaming</option>
+              <option value="people">Vlogs &amp; Life</option>
+              <option value="all">All Viral</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Region</span>
+            <select id="optRegion">
+              <option value="US" selected>United States</option>
+              <option value="IN">India</option>
+              <option value="GB">United Kingdom</option>
+              <option value="CA">Canada</option>
+              <option value="AU">Australia</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Shorts</span>
+            <select id="optCount">
+              <option value="3">3 clips</option>
+              <option value="4" selected>4 clips</option>
+              <option value="5">5 clips</option>
+              <option value="6">6 clips</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Framing</span>
+            <select id="optFraming">
+              <option value="blur" selected>Smart Blur-Fit</option>
+              <option value="crop">Center 9:16 Crop</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Captions</span>
+            <select id="optCaptionStyle">
+              <option value="yellow" selected>Yellow Pop</option>
+              <option value="bold">Bold White</option>
+              <option value="minimal">Clean Pill</option>
+              <option value="none">No Captions</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="upload-progress hidden" id="uploadProgressWrap">
+          <div class="progress-meta">
+            <span id="uploadProgressLabel">Uploading video...</span>
+            <span class="mono" id="uploadProgressPct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="uploadProgressFill"></div></div>
+        </div>
+      </div>
+
+      <!-- LIVE META PULSE STRIP -->
+      <div class="meta-pulse" id="metaPulse">
+        <div class="meta-pulse-left">
+          <span class="eyebrow">Live YouTube Meta</span>
+          <span id="metaPulseText">Loading live viral Shorts signals...</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-tab="radar">Open Radar →</button>
+      </div>
+
+      <!-- ACTIVE PROJECT / RESULTS WORKSPACE -->
+      <div id="workspace" class="hidden">
+        <div class="card job-banner" id="jobBanner">
+          <div class="job-head">
+            <div>
+              <div class="eyebrow" id="jobStatusLabel">Processing</div>
+              <h2 id="jobTitle">Video</h2>
+            </div>
+            <div class="job-actions">
+              <button class="btn btn-ghost btn-sm" id="backToNewBtn">+ New Video</button>
+              <button class="btn btn-ghost btn-sm hidden" id="attachSrtBtn">Add SRT / Transcript</button>
+              <input type="file" id="srtFileInput" accept=".srt,.vtt,.txt" hidden />
+            </div>
+          </div>
+          <div id="progressSection">
+            <div class="progress-meta">
+              <span id="jobStage">Queued</span>
+              <span class="mono" id="jobPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="jobProgressFill"></div></div>
+          </div>
+          <div class="error-box hidden" id="jobErrorBox"></div>
+          <div class="telemetry-strip hidden" id="telemetryStrip"></div>
+        </div>
+
+        <!-- SHORTS STRIP -->
+        <div id="shortsSection" class="hidden">
+          <div class="section-head">
+            <h3>Funny Shorts</h3>
+            <span class="muted" id="shortsSummary">Select a clip to edit framing, hook banner, or copy its viral package.</span>
+          </div>
+          <div class="shorts-grid" id="shortsGrid"></div>
+
+          <!-- SELECTED SHORT INSPECTOR -->
+          <div class="inspector hidden" id="shortInspector">
+            <div class="card inspector-left">
+              <div class="inspector-head">
+                <div>
+                  <span class="eyebrow" id="inspEyebrow">Short #1</span>
+                  <h3 id="inspHeading">Edit &amp; Preview</h3>
+                </div>
+                <div class="score-duo" id="inspScores"></div>
+              </div>
+
+              <div class="preview-shell">
+                <video id="inspVideo" controls playsinline preload="metadata"></video>
+              </div>
+
+              <div class="why-box" id="inspWhy"></div>
+
+              <div class="score-bars" id="inspScoreBars"></div>
+
+              <form id="rerenderForm" class="edit-grid">
+                <label class="field">
+                  <span>Start (sec)</span>
+                  <input type="number" step="0.1" min="0" id="editStart" />
+                </label>
+                <label class="field">
+                  <span>End (sec)</span>
+                  <input type="number" step="0.1" min="1" id="editEnd" />
+                </label>
+                <label class="field">
+                  <span>Framing</span>
+                  <select id="editFraming">
+                    <option value="blur">Smart Blur-Fit</option>
+                    <option value="crop">9:16 Crop</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Captions</span>
+                  <select id="editCaptionStyle">
+                    <option value="yellow">Yellow Pop</option>
+                    <option value="bold">Bold White</option>
+                    <option value="minimal">Clean Pill</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
+                <label class="field full" id="cropXField">
+                  <span>Crop horizontal focus (<strong class="mono" id="cropXVal">50%</strong>)</span>
+                  <input type="range" min="0" max="1" step="0.02" id="editCropX" value="0.5" />
+                </label>
+                <label class="field full">
+                  <span>Top 3-second clickbait banner (on-screen text)</span>
+                  <input type="text" maxlength="42" id="editHook" placeholder="e.g. WAIT FOR THE ENDING" />
+                </label>
+                <div class="edit-actions full">
+                  <button type="submit" class="btn btn-primary" id="rerenderBtn">Re-render Short</button>
+                  <a class="btn btn-secondary" id="downloadMp4Btn" download>Download MP4</a>
+                  <a class="btn btn-ghost" id="downloadSrtBtn" download>SRT</a>
+                </div>
+              </form>
+            </div>
+
+            <div class="card inspector-right">
+              <div class="inspector-head">
+                <div>
+                  <span class="eyebrow">YouTube Viral Package</span>
+                  <h3>Clickbait, Titles &amp; SEO</h3>
+                </div>
+                <div class="pkg-head-btns">
+                  <button class="btn btn-ghost btn-sm" id="regenMetaBtn">Refresh Live</button>
+                  <button class="btn btn-secondary btn-sm" id="copyAllPkgBtn">Copy All</button>
+                </div>
+              </div>
+
+              <div class="pkg-block">
+                <div class="pkg-label">
+                  <span>Clickbait Hook Banners</span>
+                  <span class="muted">Click to apply to video</span>
+                </div>
+                <div class="chip-row" id="pkgHooks"></div>
+              </div>
+
+              <div class="pkg-block">
+                <div class="pkg-label">
+                  <span>10 Ranked YouTube Titles</span>
+                  <span class="muted">Top 3 marked for Test &amp; Compare</span>
+                </div>
+                <div class="titles-list" id="pkgTitles"></div>
+              </div>
+
+              <div class="pkg-block">
+                <div class="pkg-label">
+                  <span>Description</span>
+                  <div class="pkg-inline-actions">
+                    <span class="check-badge ok" id="pkgDescCheck">0 / 5000</span>
+                    <button class="btn btn-ghost btn-xs" id="copyDescBtn">Copy</button>
+                  </div>
+                </div>
+                <textarea id="pkgDesc" rows="5" readonly></textarea>
+              </div>
+
+              <div class="pkg-block">
+                <div class="pkg-label">
+                  <span>Hashtags</span>
+                  <button class="btn btn-ghost btn-xs" id="copyHashtagsBtn">Copy All</button>
+                </div>
+                <div class="chip-row" id="pkgHashtags"></div>
+              </div>
+
+              <div class="pkg-block">
+                <div class="pkg-label">
+                  <span>SEO Tags</span>
+                  <div class="pkg-inline-actions">
+                    <span class="check-badge ok" id="pkgTagsCheck">0 / 500</span>
+                    <button class="btn btn-ghost btn-xs" id="copyTagsBtn">Copy</button>
+                  </div>
+                </div>
+                <textarea id="pkgTags" rows="2" readonly></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIRAL RADAR TAB -->
+    <section id="view-radar" class="view">
+      <div class="radar-head">
+        <div>
+          <span class="eyebrow">Real-time YouTube Data</span>
+          <h2>Live Viral Radar</h2>
+        </div>
+        <div class="radar-controls">
+          <select id="radarRegion">
+            <option value="US" selected>US</option>
+            <option value="IN">IN</option>
+            <option value="GB">GB</option>
+            <option value="CA">CA</option>
+            <option value="AU">AU</option>
+          </select>
+          <select id="radarNiche">
+            <option value="comedy" selected>Comedy</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="gaming">Gaming</option>
+            <option value="people">Vlogs &amp; Life</option>
+            <option value="all">All Viral</option>
+          </select>
+          <input type="text" id="radarQuery" placeholder="Optional keyword (e.g. prank, podcast)" />
+          <button class="btn btn-primary btn-sm" id="radarRefreshBtn">Refresh Live</button>
+        </div>
+      </div>
+
+      <div id="radarWarning" class="warn-strip hidden"></div>
+
+      <div class="kpi-grid" id="radarKpis"></div>
+
+      <!-- INSTANT CLICKBAIT & TITLE GENERATOR -->
+      <div class="card concept-card">
+        <div class="section-head tight">
+          <div>
+            <span class="eyebrow">Live Meta Generator</span>
+            <h3>Turn any video idea into viral clickbait, titles &amp; SEO</h3>
+          </div>
+        </div>
+        <form id="conceptForm" class="url-row">
+          <input type="text" id="conceptTopic" placeholder="e.g. roommate tried cooking pasta at 2am and set off the alarm" />
+          <button type="submit" class="btn btn-primary" id="conceptBtn">Generate Package</button>
+        </form>
+        <div id="conceptOutput" class="hidden concept-output"></div>
+      </div>
+
+      <div class="radar-meta-grid">
+        <div class="card">
+          <div class="eyebrow">Trending Hook Patterns</div>
+          <div id="radarHooks" class="pattern-list"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Top Viral Hashtags</div>
+          <div id="radarHashtags" class="chip-row"></div>
+          <div class="eyebrow spaced">Proven Clickbait Angles Right Now</div>
+          <div id="radarAngles" class="angle-list"></div>
+        </div>
+      </div>
+
+      <div class="card laugh-card hidden" id="radarLaughCard">
+        <div class="eyebrow">What Viewers Are Laughing At Right Now (Top Live Comments)</div>
+        <div id="radarLaughs" class="laugh-list"></div>
+      </div>
+
+      <div class="section-head">
+        <h3>Exploding Right Now</h3>
+        <span class="muted" id="radarStamp"></span>
+      </div>
+      <div class="viral-grid" id="radarVideos"></div>
+    </section>
+
+    <!-- LIBRARY TAB -->
+    <section id="view-library" class="view">
+      <div class="radar-head">
+        <div>
+          <span class="eyebrow">Saved on Disk</span>
+          <h2>Projects Library</h2>
+        </div>
+        <button class="btn btn-secondary btn-sm" data-tab="create">+ New Video</button>
+      </div>
+      <div id="libraryGrid" class="library-grid"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

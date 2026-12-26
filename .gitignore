@@ -1,0 +1,7 @@
+data/
+logs/
+node_modules/
+*.log
+*.pid
+.env
+.env.*
