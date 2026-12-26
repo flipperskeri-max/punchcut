@@ -190,7 +190,7 @@ async function processProjectPipeline(projectId) {
       const attempts = [
         [
           ...ytdlpBaseArgs,
-          '-f', 'bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720][ext=mp4]/best[height<=720]/18/best',
+          '-f', 'bestvideo[height<=720][fps<=30][vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720][vcodec^=avc1][filesize<220M][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=480][vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720][fps<=30][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/18/best',
           '--merge-output-format', 'mp4',
           '--max-filesize', '240M',
           '-o', outTpl,
@@ -198,8 +198,7 @@ async function processProjectPipeline(projectId) {
         ],
         [
           ...ytdlpBaseArgs,
-          '--extractor-args', 'youtube:player_client=tv,android_vr,mweb',
-          '-f', 'best[height<=720][ext=mp4]/18/best[height<=480]/best',
+          '-f', 'bestvideo[height<=480][vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/18/best[height<=480]/best',
           '--merge-output-format', 'mp4',
           '--max-filesize', '240M',
           '-o', outTpl,
@@ -217,6 +216,12 @@ async function processProjectPipeline(projectId) {
           lastDlErr = err;
           sourceFile = findSourceVideo(dir);
           if (sourceFile) break;
+          // Remove partial downloads so disk space isn't leaked across retries
+          for (const f of fs.readdirSync(dir)) {
+            if (/^source\..*\.(part|ytdl)$/i.test(f) || /^source\.f\d+\./i.test(f)) {
+              try { fs.unlinkSync(path.join(dir, f)); } catch {}
+            }
+          }
         }
       }
       if (!sourceFile) {
